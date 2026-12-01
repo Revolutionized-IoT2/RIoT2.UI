@@ -5,6 +5,8 @@ git tag; CI publishes `ghcr.io/revolutionized-iot2/riot2-ui:latest` and `:<tag>`
 
 ## [Unreleased]
 
+## [1.16.0] - 2026-12-01
+
 EV charging cost report ([I65](https://github.com/Revolutionized-IoT2/.github/blob/main/docs/increments/phase-4b.md#i65-charging-sessions-card-s)).
 
 - Added: the dashboard card kind `charging` ("Charging sessions"): this and last month's EV charging sessions from
