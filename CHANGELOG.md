@@ -5,6 +5,16 @@ git tag; CI publishes `ghcr.io/revolutionized-iot2/riot2-ui:latest` and `:<tag>`
 
 ## [Unreleased]
 
+EV charging cost report ([I65](https://github.com/Revolutionized-IoT2/.github/blob/main/docs/increments/phase-4b.md#i65-charging-sessions-card-s)).
+
+- Added: the dashboard card kind `charging` ("Charging sessions"): this and last month's EV charging sessions from
+  DEFA Power's `sessions` report, each with its time, kWh, cost and a business/private chip that sends the bound
+  `sessionUse` command; the month's business kWh and cost; marks for a session still charging, one with quarter-hours
+  without a price and an estimated one; links to the month's CSV and PDF report through the orchestrator
+  (`/api/nodes/{id}/documents/{name}`); and a create button for the bound `createReport` command. Setting
+  `showPrivate`. Tests: `tests/dashboard/charging.test.ts` and the card tests.
+- Changed: the generated contract models include `NodeDocument` (RIoT2.Core 2.5.0).
+
 ## [1.15.0] - 2026-11-15
 
 Static LAN addresses ([I61](https://github.com/Revolutionized-IoT2/.github/blob/main/docs/increments/phase-4b.md#i61-site-configuration-and-installer-m)).

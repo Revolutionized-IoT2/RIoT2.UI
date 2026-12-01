@@ -425,6 +425,16 @@ export interface NodeDeviceConfiguration {
 }
 /**
  * This interface was referenced by `RIoT2Contracts`'s JSON-Schema
+ * via the `definition` "NodeDocument".
+ */
+export interface NodeDocument {
+  name: string | null;
+  size: number;
+  modified: string;
+  contentType: string | null;
+}
+/**
+ * This interface was referenced by `RIoT2Contracts`'s JSON-Schema
  * via the `definition` "NodeOnlineMessage".
  */
 export interface NodeOnlineMessage {

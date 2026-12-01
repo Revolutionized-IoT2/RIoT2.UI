@@ -122,6 +122,74 @@ describe('forecast', () => {
   });
 });
 
+describe('charging', () => {
+  const sessionsReport = {
+    months: ['2026-12', '2026-11'],
+    documents: ['charging-2026-11-0123abcd.csv', 'charging-2026-11-0123abcd.pdf'],
+    sessions: [
+      { id: 'C1-3', connector: 'Garage', start: '2026-12-01T20:00:00+02:00', end: null, open: true, energy: 5, cost: 1, costUnit: '€', use: 'business', complete: false, estimated: false },
+      { id: 'C1-2', connector: 'Garage', start: '2026-11-20T18:00:00+02:00', end: '2026-11-20T20:00:00+02:00', open: false, energy: 10, cost: 2.5, costUnit: '€', use: 'private', complete: true, estimated: false },
+      { id: 'C1-1', connector: 'Garage', start: '2026-11-04T12:04:05+02:00', end: '2026-11-04T13:10:05+02:00', open: false, energy: 11, cost: 1.79, costUnit: '€', use: 'business', complete: true, estimated: false },
+    ],
+  };
+
+  function charging(commands: boolean): DashboardCard {
+    const card = createCard(findCard('charging')!);
+    const template = (id: string) => ({ id, name: id, node: 'Garage node', nodeId: 'node-1', device: 'DEFA Power', type: ValueType.Entity, model: null });
+    const sessions = createElement(undefined);
+    sessions.name = 'Sessions';
+    sessions.properties.role = 'sessions';
+    sessions.numberOfPreviousReports = 1;
+    sessions.reportTemplate = template('sessions') as never;
+    sessions.previousReports = [{ id: 'sessions', value: sessionsReport as never, timeStamp: 1700000000 }];
+    const report = createElement(undefined);
+    report.name = 'Create report';
+    report.properties.role = 'report';
+    if (commands) {
+      sessions.commandTemplate = template('mark') as never;
+      report.commandTemplate = { ...template('create'), type: ValueType.Text } as never;
+    }
+    card.elements = [sessions, report];
+    return card;
+  }
+
+  test('marks a session, creates a report and links the files through the orchestrator', async () => {
+    const { wrapper, send } = await show(charging(true));
+    expect(wrapper.findAll('.charging__month')).toHaveLength(2);
+
+    const privateChip = wrapper.findAll('.charging__use').find(chip => chip.text() === 'Private')!;
+    await privateChip.trigger('click');
+    expect(send).toHaveBeenCalledWith(expect.objectContaining({ id: 'mark' }), { id: 'C1-2', use: 'business' });
+    expect(privateChip.text()).toBe('Business');
+
+    const links = wrapper.findAll('a.charging__file');
+    expect(links.map(link => link.attributes('href'))).toEqual([
+      expect.stringMatching(/\/api\/nodes\/node-1\/documents\/charging-2026-11-0123abcd\.csv$/),
+      expect.stringMatching(/\/api\/nodes\/node-1\/documents\/charging-2026-11-0123abcd\.pdf$/),
+    ]);
+
+    const buttons = wrapper.findAll('.charging__create');
+    await buttons[0].trigger('click');
+    await buttons[1].trigger('click');
+    expect(send).toHaveBeenCalledWith(expect.objectContaining({ id: 'create' }), 'current');
+    expect(send).toHaveBeenCalledWith(expect.objectContaining({ id: 'create' }), '2026-11');
+  });
+
+  test('without the commands, nothing can be marked or created', async () => {
+    const { wrapper, send } = await show(charging(false));
+    await wrapper.findAll('.charging__use')[0].trigger('click');
+    expect(send).not.toHaveBeenCalled();
+    expect(wrapper.find('.charging__create').exists()).toBe(false);
+  });
+
+  test('can hide the private sessions', async () => {
+    const card = charging(true);
+    card.settings = { showPrivate: false };
+    const { wrapper } = await show(card);
+    expect(wrapper.findAll('.charging__use').map(chip => chip.text())).toEqual(['Business', 'Business']);
+  });
+});
+
 test('a note shows Markdown without scripts', async () => {
   const card = createCard(findCard('markdown')!);
   card.settings = { content: '# Hello\n<img src="x" onerror="alert(1)"><script>alert(2)</script>', tone: 'plain' };

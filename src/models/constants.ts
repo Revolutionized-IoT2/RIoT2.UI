@@ -16,6 +16,9 @@ export const Constants = {
     urlSaveVariable: "/api/nodes/variable/save",
     urlDeleteVariable: "/api/v2/variables/{id}",
     urlGetNodeDeviceTemplates: "/api/nodes/{id}/device/templates",
+    // A node's documents, such as the EV charging cost report (RIoT2.Core 2.5.0).
+    urlNodeDocuments: "/api/nodes/{id}/documents",
+    urlNodeDocument: "/api/nodes/{id}/documents/{name}",
     // A device's sign-in with its provider ("Connect to Netatmo"); the provider returns to the orchestrator's /api/oauth/callback.
     urlStartDeviceAuthorization: "/api/nodes/{nodeId}/devices/{deviceId}/authorization",
     urlCheckPlugin: "/api/nodes/checkplugin",
