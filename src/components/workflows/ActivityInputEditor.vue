@@ -2,7 +2,7 @@
 import { computed, onMounted, ref } from 'vue';
 import type { JsonValue } from '@/models/generated/contracts';
 import { isJsonObject } from '@/composables/jsonValue';
-import { inputLanguage, inputText, splitList, withInput, SelectorHint, type ActivityModel } from '@/composables/workflowGraph';
+import { inputLanguage, inputText, splitList, withInput, PickerHints, type ActivityModel } from '@/composables/workflowGraph';
 import { useLlmStore } from '@/stores/llmStore';
 import { useWorkflowsStore } from '@/stores/workflowsStore';
 import { TemplateType, type WorkflowInputDefinition, type WorkflowTemplateItem } from '@/models/workflow';
@@ -20,7 +20,7 @@ const commands = ref<WorkflowTemplateItem[]>([]);
 const hint = computed(() => props.input.uiHint ?? '');
 const language = computed(() => inputLanguage(props.activity, props.input));
 const value = computed(() => inputText(props.activity, props.input));
-const custom = computed(() => [SelectorHint, 'riot-llm-connection', 'riot-llm-tools', 'riot-command-list', 'checkbox', 'dropdown'].includes(hint.value));
+const custom = computed(() => PickerHints.includes(hint.value));
 // Expressions only where Elsa wraps the input and the editor isn't a picker.
 const usesLanguage = computed(() => props.input.isWrapped && (!custom.value || language.value !== 'Literal'));
 const code = computed(() => language.value !== 'Literal' || ['multiline', 'code-editor', 'json-editor', 'riot-json-schema'].includes(hint.value));

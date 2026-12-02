@@ -5,6 +5,10 @@ git tag; CI publishes `ghcr.io/revolutionized-iot2/riot2-ui:latest` and `:<tag>`
 
 ## [Unreleased]
 
+- Fixed: a new RIoT activity's template input (RIoT Trigger's Selected Trigger, RIoT Data, Output, Notification and the
+  others with the RIoT selector) opened as an empty JavaScript box instead of the report, command or variable picker.
+  An unset input with a picker now starts as Literal, whatever default syntax Elsa declares; a stored expression keeps
+  its language. Tests: `tests/workflows/graph.test.ts`.
 ## [1.16.0] - 2026-12-01
 
 EV charging cost report ([I65](https://github.com/Revolutionized-IoT2/.github/blob/main/docs/increments/phase-4b.md#i65-charging-sessions-card-s)).

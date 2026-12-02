@@ -33,6 +33,8 @@ export interface WorkflowFlowEdge {
 }
 
 export const SelectorHint = 'riot-output-selector';
+/** UI hints the designer edits with a picker of its own, which stores a literal. */
+export const PickerHints = [SelectorHint, 'riot-llm-connection', 'riot-llm-tools', 'riot-command-list', 'checkbox', 'dropdown'];
 /** The drag data type of an activity dragged from the palette. */
 export const ActivityDragType = 'application/x-riot2-workflow-activity';
 const nodeSize = { width: 232, height: 64 };
@@ -171,8 +173,13 @@ export function inputValue(activity: ActivityModel, key: string): WorkflowInputV
   return { typeName: text(value.typeName), expression: { type: value.expression.type, value: value.expression.value ?? null } };
 }
 
+/** The input's expression language: the stored one; for an unset input its picker's Literal, else the catalog's default. */
 export function inputLanguage(activity: ActivityModel, input: WorkflowInputDefinition): string {
-  return inputValue(activity, input.key)?.expression.type ?? input.defaultSyntax ?? 'Literal';
+  const stored = inputValue(activity, input.key)?.expression.type;
+  if (stored)
+    return stored;
+  // The RIoT selectors declare DefaultSyntax JavaScript (from Studio), but a new one must open with its picker.
+  return PickerHints.includes(input.uiHint ?? '') ? 'Literal' : input.defaultSyntax ?? 'Literal';
 }
 
 /** The input's value as text for an editor: the expression, or the definition's default. */
