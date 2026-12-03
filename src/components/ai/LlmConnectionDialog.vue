@@ -32,7 +32,7 @@ watch(open, isOpen => {
 const needsEndpoint = computed(() => form.value.provider === 'AzureOpenAI' || form.value.provider === 'OpenAICompatible');
 const endpointHint = computed(() => ({
   OpenAI: 'Empty for https://api.openai.com/v1',
-  AzureOpenAI: 'The resource, such as https://my-resource.openai.azure.com',
+  AzureOpenAI: 'The resource, such as https://my-resource.openai.azure.com (or its /openai/v1 base with no API version)',
   Anthropic: 'Empty for https://api.anthropic.com',
   OpenAICompatible: 'The /v1 base, such as http://ollama:11434/v1'
 } as Record<LlmProvider, string>)[form.value.provider]);
