@@ -109,6 +109,64 @@ test('the node editor helpers fall back to empty answers', async t => {
   assert.equal((await store.validateCron('0 0 * ? * * *')).expression, '0 0 * ? * * *');
 });
 
+test('nodesStore loads Voice satellite links once and refreshes them on save and delete', async t => {
+  let syncCalls = 0;
+  let configCalls = 0;
+  let currentNodes = [{ id: 'n1', name: 'Kitchen' }];
+  const configs = {
+    n1: {
+      id: 'n1',
+      name: 'Kitchen',
+      deviceConfigurations: [
+        { id: 'd1', name: 'Voice satellite', classFullName: 'RIoT2.Net.Devices.Catalog.VoiceSatellite', deviceParameters: { host: '192.168.1.50' } },
+      ],
+    },
+  };
+  const { store, errors } = loadNodes(t, {
+    getSync: async () => { syncCalls++; return currentNodes; },
+    getNodes: async () => currentNodes,
+    getOnlineNodes: async () => [],
+    getNodeConfiguration: async id => { configCalls++; return configs[id] ?? null; },
+    saveNodeConfiguration: async config => { configs[config.id] = config; return config.id; },
+    deleteNode: async id => { currentNodes = currentNodes.filter(n => n.id !== id); delete configs[id]; return null; },
+  });
+
+  await store.ensureVoiceSatellitesLoaded();
+  await store.ensureVoiceSatellitesLoaded();
+  assert.equal(syncCalls, 1);
+  assert.equal(configCalls, 1);
+  assert.deepEqual(plain(store.voiceSatelliteLinks), [
+    { title: 'Echo', icon: 'mdi-microphone-outline', url: 'http://192.168.1.50:28931/' },
+  ]);
+
+  await store.saveConfiguration({
+    id: 'n1',
+    name: 'Kitchen',
+    deviceConfigurations: [
+      { id: 'd1', name: 'Kitchen Echo', classFullName: 'RIoT2.Net.Devices.Catalog.VoiceSatellite', deviceParameters: { host: '192.168.1.60' } },
+    ],
+  });
+  assert.deepEqual(plain(store.voiceSatelliteLinks), [
+    { title: 'Kitchen Echo', icon: 'mdi-microphone-outline', url: 'http://192.168.1.60:28931/' },
+  ]);
+
+  await store.deleteNode('n1');
+  assert.deepEqual(plain(store.voiceSatelliteLinks), []);
+  assert.equal(errors.reported.length, 0);
+});
+
+test('Voice satellite link loading fails quietly without showing an error', async t => {
+  const { store, errors } = loadNodes(t, {
+    getSync: async () => { throw new Error('offline'); },
+    getNodeConfiguration: async () => null,
+  });
+
+  await store.ensureVoiceSatellitesLoaded();
+  assert.deepEqual(plain(store.voiceSatelliteLinks), []);
+  assert.equal(store.error, null);
+  assert.equal(errors.reported.length, 0);
+});
+
 function loadVariables(t, httpCalls) {
   setActivePinia(createPinia());
   const module = loadSource('src/stores/variablesStore.ts', {

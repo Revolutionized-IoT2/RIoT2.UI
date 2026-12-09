@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
 import { useNodeApi } from '@/composables/api/nodeApi';
+import { voiceSatelliteLinks as buildVoiceSatelliteLinks, type MonitoringLink } from '@/composables/monitoringLinks';
 import { useRequests } from './requests';
 import { useTemplatesStore } from './templatesStore';
 import { NodeType } from '@/models/enums';
@@ -24,6 +25,11 @@ export const useNodesStore = defineStore('nodes', () => {
   const onlineNodes = ref<SystemNode[]>([]);
   /** The online connectors (design 7.3 phase 3), listed apart from the nodes. */
   const connectors = ref<ConnectorInfo[]>([]);
+  /** Settings links for configured Voice satellite (Echo) devices, shown in the Monitoring menu. */
+  const voiceSatelliteLinks = ref<MonitoringLink[]>([]);
+  let voiceSatellitesLoaded = false;
+  let voiceSatelliteGeneration = 0;
+  let voiceSatelliteLoadPromise: Promise<void> | null = null;
 
   /** The online workflow engine (Elsa), which the menu links to. */
   const workflowNode = computed(() => onlineNodes.value.find(x => x.nodeType == NodeType.workflow));
@@ -49,6 +55,7 @@ export const useNodesStore = defineStore('nodes', () => {
     if (id == null)
       return false;
     await Promise.all([load(), templates.load()]);
+    await loadVoiceSatellites(nodes.value.map(n => n.id));
     return true;
   }
 
@@ -57,6 +64,7 @@ export const useNodesStore = defineStore('nodes', () => {
     if (await run(() => api.deleteNode(id)) === undefined)
       return false;
     await Promise.all([load(), templates.load()]);
+    await loadVoiceSatellites(nodes.value.map(n => n.id));
     return true;
   }
 
@@ -151,9 +159,60 @@ export const useNodesStore = defineStore('nodes', () => {
     }
   }
 
+  /**
+   * Loads settings links for configured Voice satellite (Echo) devices without setting `loading` or showing a
+   * snackbar on failure.
+   */
+  async function loadVoiceSatellites(nodeIds?: string[]): Promise<void> {
+    if (typeof api.getNodeConfiguration !== 'function')
+      return;
+    const generation = ++voiceSatelliteGeneration;
+    let ids = nodeIds;
+    if (ids == null) {
+      if (typeof api.getSync !== 'function')
+        return;
+      try {
+        const sync = await api.getSync();
+        ids = (sync ?? []).map(n => n.id);
+      } catch {
+        return;
+      }
+    }
+    if (generation !== voiceSatelliteGeneration)
+      return;
+    if (ids.length === 0) {
+      voiceSatelliteLinks.value = [];
+      voiceSatellitesLoaded = true;
+      return;
+    }
+    const results = await Promise.allSettled(ids.map(id => api.getNodeConfiguration(id)));
+    if (generation !== voiceSatelliteGeneration)
+      return;
+    if (results.every(r => r.status === 'rejected'))
+      return;
+    const configurations = results
+      .filter((r): r is PromiseFulfilledResult<NodeConfiguration | null> => r.status === 'fulfilled' && r.value != null)
+      .map(r => r.value as NodeConfiguration);
+    voiceSatelliteLinks.value = buildVoiceSatelliteLinks(configurations);
+    voiceSatellitesLoaded = true;
+  }
+
+  /** Loads Voice satellite links once per session; later calls are no-ops until a node or backup changes. */
+  function ensureVoiceSatellitesLoaded(): Promise<void> {
+    if (voiceSatellitesLoaded)
+      return Promise.resolve();
+    if (voiceSatelliteLoadPromise == null) {
+      voiceSatelliteLoadPromise = loadVoiceSatellites().finally(() => {
+        voiceSatelliteLoadPromise = null;
+      });
+    }
+    return voiceSatelliteLoadPromise;
+  }
+
   return {
-    nodes, onlineNodes, connectors, workflowNode, loading, error,
-    load, loadOnline, loadConnectors, getConfiguration, saveConfiguration, deleteNode,
+    nodes, onlineNodes, connectors, voiceSatelliteLinks, workflowNode, loading, error,
+    load, loadOnline, loadConnectors, loadVoiceSatellites, ensureVoiceSatellitesLoaded,
+    getConfiguration, saveConfiguration, deleteNode,
     getDeviceTemplates, getDeviceStatuses, pollDeviceStatuses, startDeviceAuthorization, checkPlugin, validateCron, refreshSync, reapply
   };
 });

@@ -41,16 +41,18 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, ref, watch } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useDisplay, useTheme } from 'vuetify';
 import { themeStorageKey, type ThemeChoice } from '@/plugins/vuetify';
 import { monitoringUrls } from '@/app.config';
 import { monitoringLinks } from '@/composables/monitoringLinks';
+import { useNodesStore } from '@/stores/nodesStore';
 
 // The shell of Dls (ADR 0016): a flat app bar, and a navigation drawer that shrinks to a rail on wide screens and
 // overlays the page on narrow ones.
 const { mobile } = useDisplay();
 const theme = useTheme();
+const nodes = useNodesStore();
 const drawer = ref(true);
 const rail = ref(false);
 watch(mobile, isMobile => { drawer.value = !isMobile; }, { immediate: true });
@@ -66,8 +68,11 @@ const administration = [
   { to: '/backup', title: 'Backup', icon: 'mdi-backup-restore' },
   { to: '/system', title: 'System', icon: 'mdi-heart-pulse' },
 ];
-// Grafana, InfluxDB and Prometheus when the installation runs them (VITE_GRAFANA_URL, …): they open in a new tab.
-const monitoring = monitoringLinks(monitoringUrls);
+// Grafana, InfluxDB and Prometheus when the installation runs them (VITE_GRAFANA_URL, …), plus the settings pages
+// of any configured Voice satellite (Echo) devices: they open in a new tab.
+const staticMonitoring = monitoringLinks(monitoringUrls);
+const monitoring = computed(() => [...staticMonitoring, ...nodes.voiceSatelliteLinks]);
+onMounted(() => { void nodes.ensureVoiceSatellitesLoaded(); });
 
 const themeOptions: { value: ThemeChoice, title: string, icon: string }[] = [
   { value: 'light', title: 'Light', icon: 'mdi-weather-sunny' },

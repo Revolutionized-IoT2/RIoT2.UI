@@ -79,6 +79,7 @@ test('the Backup view restores a saved backup only after confirmation, then relo
           getDownloadUrl: name => name,
         }),
       },
+      './nodesStore': { useNodesStore: () => ({ loadVoiceSatellites: async () => { calls.push('voiceSatellites'); } }) },
     },
   });
   t.after(view.dispose);
@@ -94,7 +95,7 @@ test('the Backup view restores a saved backup only after confirmation, then relo
 
   assert.equal(state.confirmDialog.value, false);
   assert.equal(state.restoring.value, false);
-  assert.deepEqual(calls, ['restore b.zip', 'summary']);
+  assert.deepEqual(calls, ['restore b.zip', 'summary', 'voiceSatellites']);
   assert.equal(state.restored.value.safetyBackup, 'p.zip');
   assert.equal(state.summary.value.backups[0].name, 'b.zip');
 });
@@ -103,6 +104,7 @@ test('a failed restore shows the orchestrator\'s reason and still reloads the li
   setActivePinia(createPinia());
   const errors = [];
   let summaries = 0;
+  let voiceRefreshes = 0;
   const view = loadSource('src/views/BackupView.vue', {
     expose: ['restored', 'restoring', 'chooseSaved', 'restore'],
     mocks: {
@@ -115,6 +117,7 @@ test('a failed restore shows the orchestrator\'s reason and still reloads the li
         }),
       },
       './errorStore': { useErrorStore: () => ({ report: error => errors.push(error.message) }) },
+      './nodesStore': { useNodesStore: () => ({ loadVoiceSatellites: async () => { voiceRefreshes++; } }) },
     },
   });
   t.after(view.dispose);
@@ -126,4 +129,5 @@ test('a failed restore shows the orchestrator\'s reason and still reloads the li
   assert.equal(view.state.restoring.value, false);
   assert.deepEqual(errors, ['Request failed with status code 400: v.json is not valid JSON.']);
   assert.equal(summaries, 1);
+  assert.equal(voiceRefreshes, 0);
 });

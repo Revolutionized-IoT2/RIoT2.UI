@@ -5,6 +5,11 @@ git tag; CI publishes `ghcr.io/revolutionized-iot2/riot2-ui:latest` and `:<tag>`
 
 ## [Unreleased]
 
+- Added: when a node configures a Voice satellite (`VoiceSatellite`) device with a host, the menu's Monitoring group
+  links to the Echo's own settings page (`http://<host>:28931/`), opened in a new tab like Grafana, InfluxDB and
+  Prometheus. Multiple satellites with the same name are disambiguated by node name (or host), and saving or deleting
+  a node or restoring a backup refreshes the links. Tests: `tests/monitoring-links.test.ts`, `tests/stores.test.mjs`,
+  `tests/backup.test.mjs`.
 - Fixed: a new RIoT activity's template input (RIoT Trigger's Selected Trigger, RIoT Data, Output, Notification and the
   others with the RIoT selector) opened as an empty JavaScript box instead of the report, command or variable picker.
   An unset input with a picker now starts as Literal, whatever default syntax Elsa declares; a stored expression keeps

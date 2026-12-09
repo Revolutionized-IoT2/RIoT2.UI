@@ -2,11 +2,13 @@ import { defineStore } from 'pinia';
 import { ref } from 'vue';
 import { useBackupApi } from '@/composables/api/backupApi';
 import { useRequests } from './requests';
+import { useNodesStore } from './nodesStore';
 import { BackupSummary, type RestoreResult } from '@/models/backup';
 
 /** Configuration backups: the saved ones, making one and restoring one (design 7.4). */
 export const useBackupStore = defineStore('backup', () => {
   const api = useBackupApi();
+  const nodes = useNodesStore();
   const { loading, error, run } = useRequests();
 
   const summary = ref<BackupSummary>(new BackupSummary());
@@ -29,6 +31,8 @@ export const useBackupStore = defineStore('backup', () => {
   async function restore(source: Blob | string): Promise<RestoreResult | null> {
     const result = await run(() => typeof source === 'string' ? api.restoreSaved(source) : api.restore(source));
     await load();
+    if (result != null)
+      await nodes.loadVoiceSatellites();
     return result ?? null;
   }
 
