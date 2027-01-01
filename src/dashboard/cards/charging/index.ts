@@ -5,6 +5,7 @@ import { defineCard } from '../../sdk/types';
 
 export type ChargingSettings = {
   showPrivate: boolean;
+  sessionCount: number | null;
 };
 
 // The sample's sessions: one business session last month, a private one this month and one still charging.
@@ -37,9 +38,10 @@ export default defineCard<ChargingSettings>({
   category: 'other',
   legacyType: ComponentType.numericValue,
   defaultSize: ComponentSize.half,
-  defaults: { showPrivate: true },
+  defaults: { showPrivate: true, sessionCount: 3 },
   settings: [
     { key: 'showPrivate', type: 'boolean', label: 'Show private sessions', hint: 'Off: only the business sessions are listed.' },
+    { key: 'sessionCount', type: 'number', label: 'Sessions on the card', min: 1, step: 1, hint: 'The newest sessions listed on the card; "All sessions" opens the rest.' },
   ],
   elements: {
     slots: [

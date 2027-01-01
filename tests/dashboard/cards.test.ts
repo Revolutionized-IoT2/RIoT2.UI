@@ -182,6 +182,24 @@ describe('charging', () => {
     expect(wrapper.find('.charging__create').exists()).toBe(false);
   });
 
+  test('lists the newest sessions and opens all of them in a dialog', async () => {
+    const card = charging(true);
+    card.settings = { sessionCount: 1 };
+    const { wrapper, send } = await show(card);
+    expect(wrapper.findAll('.charging__session')).toHaveLength(1);
+    // November's sessions are left out, not missing.
+    expect(wrapper.find('.charging__none').exists()).toBe(false);
+
+    const open = wrapper.find('.charging__all');
+    expect(open.text()).toBe('All sessions (3)');
+    await open.trigger('click');
+    await flushPromises();
+    const dialog = document.querySelector('.charging__dialog')!;
+    expect(dialog.querySelectorAll('.charging__session')).toHaveLength(3);
+    dialog.querySelectorAll<HTMLElement>('.charging__use')[1].click();
+    expect(send).toHaveBeenCalledWith(expect.objectContaining({ id: 'mark' }), { id: 'C1-2', use: 'business' });
+  });
+
   test('can hide the private sessions', async () => {
     const card = charging(true);
     card.settings = { showPrivate: false };

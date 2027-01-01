@@ -5,6 +5,9 @@ git tag; CI publishes `ghcr.io/revolutionized-iot2/riot2-ui:latest` and `:<tag>`
 
 ## [Unreleased]
 
+- Changed: the Charging sessions card lists only the three newest sessions of this and last month (setting
+  `sessionCount`); "All sessions" opens the whole list in a dialog, full screen on a phone. The month totals still count
+  every session. Tests: `tests/dashboard/cards.test.ts`.
 - Added: the System page shows device failures, retries and recoveries and nodes going offline, the warnings and errors
   of the orchestrator and of each .NET node, and restart buttons for nodes and devices (Orchestrator 1.29.0, Node 2.6.0).
 - Added: "Retry delays after a failure" in the device editor (`retryDelaysSeconds`, in minutes), and the retries of a

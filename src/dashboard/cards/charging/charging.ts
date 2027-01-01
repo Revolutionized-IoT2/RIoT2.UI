@@ -86,6 +86,19 @@ export function readMonths(value: JsonValue | undefined, uses: Record<string, Se
   });
 }
 
+/** A month with the sessions a list shows of it. */
+export type ChargingMonthRows = ChargingMonth & { rows: ChargingSession[] };
+
+/** Each month with the sessions to list: the `count` newest across the months, or all of them. */
+export function listSessions(months: ChargingMonth[], count = Infinity): ChargingMonthRows[] {
+  let left = count;
+  return months.map(month => {
+    const rows = month.sessions.slice(0, left);
+    left -= rows.length;
+    return { ...month, rows };
+  });
+}
+
 /** "November 2026" for "2026-11". */
 export function monthTitle(month: string): string {
   const [year, index] = month.split('-').map(Number);
