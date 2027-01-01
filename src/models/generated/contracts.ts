@@ -286,6 +286,7 @@ export interface DeviceConfiguration {
   hash?: string | null;
   parameterDefinitions?: DeviceParameterDefinition[] | null;
   authorization?: DeviceAuthorization | null;
+  retryDelaysSeconds?: number[] | null;
 }
 /**
  * This interface was referenced by `RIoT2Contracts`'s JSON-Schema
@@ -336,6 +337,16 @@ export interface DeviceParameterDefinition {
 }
 /**
  * This interface was referenced by `RIoT2Contracts`'s JSON-Schema
+ * via the `definition` "DeviceRecoveryStatus".
+ */
+export interface DeviceRecoveryStatus {
+  attempt: number;
+  maxAttempts: number;
+  nextAttemptAt?: number | null;
+  gaveUp: boolean;
+}
+/**
+ * This interface was referenced by `RIoT2Contracts`'s JSON-Schema
  * via the `definition` "DeviceStatus".
  */
 export interface DeviceStatus {
@@ -344,6 +355,7 @@ export interface DeviceStatus {
   message: string | null;
   state: DeviceState;
   authorization?: DeviceAuthorizationStatus | null;
+  recovery?: DeviceRecoveryStatus | null;
 }
 /**
  * This interface was referenced by `RIoT2Contracts`'s JSON-Schema
@@ -422,6 +434,15 @@ export interface NodeDeviceConfiguration {
   deviceConfigurations: DeviceConfiguration[] | null;
   revision?: number | null;
   hash?: string | null;
+}
+/**
+ * This interface was referenced by `RIoT2Contracts`'s JSON-Schema
+ * via the `definition` "NodeDevicesMessage".
+ */
+export interface NodeDevicesMessage {
+  devices?: DeviceStatus[] | null;
+  timeStamp: number;
+  contractVersion?: number | null;
 }
 /**
  * This interface was referenced by `RIoT2Contracts`'s JSON-Schema
@@ -504,6 +525,19 @@ export interface SecurityInfo {
   features: string[] | null;
   loginRequired: boolean;
   realtime: string | null;
+}
+/**
+ * This interface was referenced by `RIoT2Contracts`'s JSON-Schema
+ * via the `definition` "ServiceLogEntry".
+ */
+export interface ServiceLogEntry {
+  timeStamp: number;
+  level: string | null;
+  source: string | null;
+  message: string | null;
+  exception?: string | null;
+  deviceId?: string | null;
+  count: number;
 }
 /**
  * This interface was referenced by `RIoT2Contracts`'s JSON-Schema

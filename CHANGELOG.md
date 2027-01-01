@@ -5,6 +5,10 @@ git tag; CI publishes `ghcr.io/revolutionized-iot2/riot2-ui:latest` and `:<tag>`
 
 ## [Unreleased]
 
+- Added: the System page shows device failures, retries and recoveries and nodes going offline, the warnings and errors
+  of the orchestrator and of each .NET node, and restart buttons for nodes and devices (Orchestrator 1.29.0, Node 2.6.0).
+- Added: "Retry delays after a failure" in the device editor (`retryDelaysSeconds`, in minutes), and the retries of a
+  failed device on the System page and in Device Statuses (Node 2.6.0). Tests: `tests/device-recovery.test.mjs`.
 - Added: when a node configures a Voice satellite (`VoiceSatellite`) device with a host, the menu's Monitoring group
   links to the Echo's own settings page (`http://<host>:28931/`), opened in a new tab like Grafana, InfluxDB and
   Prometheus. Multiple satellites with the same name are disambiguated by node name (or host), and saving or deleting

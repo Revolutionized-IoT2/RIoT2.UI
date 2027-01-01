@@ -12,6 +12,8 @@ export default class DeviceConfiguration implements Contract.DeviceConfiguration
     reportTemplates: ReportTemplate [] | null = null;
     refreshSchedule: string = "";
     deviceParameters: Record<string, string> | null = null;
+    /** Seconds before each automatic retry when the device fails; unset uses the node's default, [] turns retries off. */
+    retryDelaysSeconds?: number[] | null;
     /** Declared by the device's plugin; the UI only passes them through. */
     matterEndpoints: MatterEndpointTemplate[] | null = null;
     hash?: string | null;

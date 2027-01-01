@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { deviceStateLook } from '@/composables/deviceState';
+import { recoveryText } from '@/composables/deviceRecovery';
 import type DeviceStatus from '@/models/deviceStatus';
 
 const open = defineModel<boolean>({ default: false });
@@ -29,6 +30,10 @@ const headers = [
           </template>
           <template v-slot:header.message>
             <div class="font-weight-bold">Message</div>
+          </template>
+          <template v-slot:item.message="{ item }">
+            <div>{{ item.message }}</div>
+            <div v-if="item.recovery" class="text-body-small text-medium-emphasis">{{ recoveryText(item.recovery) }}</div>
           </template>
           <template v-slot:item.state="{ item }">
             <div class="text-center">

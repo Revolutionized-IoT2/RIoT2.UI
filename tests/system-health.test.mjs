@@ -15,6 +15,17 @@ const { loadSource } = cjs('./source-loader.cjs');
 
 const state = () => ({ mqttConnected: false, mqttDownSince: null, mqttEverConnected: false, apiReachable: true, apiDownSince: null, apiError: null, apiLastSeen: null });
 
+test('events are described with their retries', () => {
+  const look = loadSource('src/composables/systemHealthLook.ts');
+
+  const gaveUp = look.eventLook({ at: '', kind: 'gaveUp', nodeId: 'n', node: 'Garage', deviceId: 'w', device: 'Water', message: 'API down' });
+  assert.equal(gaveUp.label, "Water on Garage didn't recover; retries stopped");
+  assert.deepEqual([...gaveUp.detail], ['API down']);
+  assert.equal(look.eventLook({ at: '', kind: 'recovered', nodeId: 'n', node: 'Garage', device: 'Water', attempt: 2, maxAttempts: 5 }).label,
+    'Water on Garage recovered (retry 2 of 5)');
+  assert.equal(look.eventLook({ at: '', kind: 'nodeOffline', nodeId: 'n' }).label, 'Node n went offline');
+});
+
 test('the banner waits for the first connection and for the grace period', () => {
   const c = loadSource('src/composables/connectionState.ts');
   const s = state();

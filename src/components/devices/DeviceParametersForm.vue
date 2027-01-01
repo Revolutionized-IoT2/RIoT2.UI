@@ -9,6 +9,7 @@ import { useNodesStore } from '@/stores/nodesStore';
 import { parameterDefinitionsKey, parameterFields, type ParameterDefinitionMap } from '@/composables/deviceParameters';
 import DeviceParameterField from './DeviceParameterField.vue';
 import DeviceAuthorizationSection from './DeviceAuthorizationSection.vue';
+import DeviceRetryDelaysField from './DeviceRetryDelaysField.vue';
 
 const model = defineModel<DeviceConfiguration>({ default: () => new DeviceConfiguration() });
 
@@ -112,6 +113,7 @@ onMounted(() => {
       </v-text-field>
     </v-col>
   </v-row>
+  <DeviceRetryDelaysField v-model="model.retryDelaysSeconds" />
   <div v-if="model.deviceParameters != null || fields.length > 0">
     <p>Additional parameters</p>
     <v-divider class="border-opacity-100 mb-3" color="black" />

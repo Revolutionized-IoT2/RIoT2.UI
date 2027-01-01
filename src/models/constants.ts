@@ -29,6 +29,11 @@ export const Constants = {
     urlOutboxSummary: "/api/v2/outbox/summary",
     // The system health page (I46).
     urlSystemHealth: "/api/v2/system/health",
+    // Recent warnings and errors, and restarts (I67).
+    urlSystemLogs: "/api/v2/system/logs",
+    urlNodeLogs: "/api/v2/nodes/{id}/logs",
+    urlRestartNode: "/api/v2/nodes/{id}/restart",
+    urlRestartDevice: "/api/v2/nodes/{id}/devices/{deviceId}/restart",
     // Configuration sync per node (design 7.2).
     urlNodesSync: "/api/v2/nodes/sync",
     urlConnectors: "/api/v2/connectors",

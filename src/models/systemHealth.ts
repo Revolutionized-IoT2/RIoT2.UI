@@ -1,4 +1,5 @@
 import type { OutboxSummary } from './commandDelivery';
+import type { DeviceRecoveryStatus } from './generated/contracts';
 import type { DeviceState, NodeType } from './enums';
 import type { ConfigurationState, SyncState } from './nodeSync';
 
@@ -17,6 +18,8 @@ export interface DeviceHealth {
   message?: string | null;
   lastError?: string | null;
   lastErrorAt?: string | null;
+  /** The node's retries while the device is in error (Node 2.6.0). */
+  recovery?: DeviceRecoveryStatus | null;
 }
 
 /** A node, connector or workflow engine on the System page. */
@@ -39,6 +42,22 @@ export interface NodeHealth {
   devices?: DeviceHealth[] | null;
   /** The node didn't report its device states (offline, or no answer within 5 s). */
   devicesUnavailable: boolean;
+  /** The node restarts on request (Node 2.6.0). */
+  canRestart?: boolean;
+  canRestartDevices?: boolean;
+}
+
+/** A device failing or recovering, or a node going offline or online (Orchestrator 1.29.0). */
+export interface DeviceEvent {
+  at: string;
+  kind: 'failed' | 'retrying' | 'recovered' | 'gaveUp' | 'nodeOffline' | 'nodeOnline';
+  nodeId: string;
+  node?: string | null;
+  deviceId?: string | null;
+  device?: string | null;
+  message?: string | null;
+  attempt?: number | null;
+  maxAttempts?: number | null;
 }
 
 export interface HealthCheckEntry {
@@ -59,4 +78,5 @@ export interface SystemHealth {
   };
   outbox: OutboxSummary;
   nodes: NodeHealth[];
+  events?: DeviceEvent[];
 }

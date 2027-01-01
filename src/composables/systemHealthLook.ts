@@ -1,5 +1,5 @@
 import { DeviceState, NodeType } from '@/models/enums';
-import type { DeviceHealth, NodeHealth, PresenceEvent, SystemHealth } from '@/models/systemHealth';
+import type { DeviceEvent, DeviceHealth, NodeHealth, PresenceEvent, SystemHealth } from '@/models/systemHealth';
 import { syncLook, type StatusLook } from '@/composables/statusLook';
 
 /** "45 s", "12 min", "3 h 5 min" or "2 d 4 h". */
@@ -73,6 +73,21 @@ export function deviceLook(device: DeviceHealth): StatusLook {
 /** The presence changes, newest first, as "online 08:00:00" lines. */
 export function historyLines(events: PresenceEvent[]): string[] {
   return [...events].reverse().map(e => `${e.isOnline ? 'online' : 'offline'} ${new Date(e.at).toLocaleString()}`);
+}
+
+/** An event as one line, with its look. */
+export function eventLook(event: DeviceEvent): StatusLook {
+  const subject = event.device ? `${event.device} on ${event.node ?? event.nodeId}` : `Node ${event.node ?? event.nodeId}`;
+  const retries = event.attempt ? ` (retry ${event.attempt}${event.maxAttempts ? ` of ${event.maxAttempts}` : ''})` : '';
+  const detail = event.message ? [event.message] : [];
+  switch (event.kind) {
+    case 'failed': return { label: `${subject} failed`, color: 'red', icon: 'mdi-alert-circle', detail };
+    case 'retrying': return { label: `${subject} was retried${retries}`, color: 'orange', icon: 'mdi-refresh', detail };
+    case 'gaveUp': return { label: `${subject} didn't recover; retries stopped`, color: 'red', icon: 'mdi-close-octagon', detail };
+    case 'recovered': return { label: `${subject} recovered${retries}`, color: 'green', icon: 'mdi-check-circle', detail };
+    case 'nodeOffline': return { label: `${subject} went offline`, color: 'grey', icon: 'mdi-cloud-off-outline', detail };
+    default: return { label: `${subject} came online`, color: 'green', icon: 'mdi-cloud-check-outline', detail };
+  }
 }
 
 export function checkColor(status: string): string {
