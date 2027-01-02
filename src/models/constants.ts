@@ -19,6 +19,8 @@ export const Constants = {
     // A node's documents, such as the EV charging cost report (RIoT2.Core 2.5.0).
     urlNodeDocuments: "/api/nodes/{id}/documents",
     urlNodeDocument: "/api/nodes/{id}/documents/{name}",
+    // A node's stored image, such as a camera snapshot, when the browser can't reach the node (remote access).
+    urlNodeDownload: "/api/nodes/{id}/downloads/{name}",
     // A device's sign-in with its provider ("Connect to Netatmo"); the provider returns to the orchestrator's /api/oauth/callback.
     urlStartDeviceAuthorization: "/api/nodes/{nodeId}/devices/{deviceId}/authorization",
     urlCheckPlugin: "/api/nodes/checkplugin",

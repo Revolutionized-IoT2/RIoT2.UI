@@ -5,6 +5,11 @@ git tag; CI publishes `ghcr.io/revolutionized-iot2/riot2-ui:latest` and `:<tag>`
 
 ## [Unreleased]
 
+- Added: remote access ([ADR 0025](https://github.com/Revolutionized-IoT2/.github/blob/main/docs/adr/0025-remote-ui-access.md)).
+  A `/mqtt` proxy to the broker (`MQTT_WS_UPSTREAM`), used by a UI opened over https; node camera images then load
+  through the orchestrator (needs Orchestrator 1.30.0); the deprecated state-changing `GET`s answer `405` to requests
+  that came through Cloudflare.
+
 ## [1.18.0] - 2027-01-01
 
 - Changed: the Charging sessions card lists only the three newest sessions of this and last month (setting

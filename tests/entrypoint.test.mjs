@@ -43,6 +43,7 @@ function runEntrypoint(t, upstream, extraEnv = {}, bundleSource = 'const server 
     VITE_MQTT_SERVER: 'broker.lan',
   };
   delete env.RIOT2_UI_PORT;
+  delete env.MQTT_WS_UPSTREAM;
   for (const key of ['VITE_GRAFANA_URL', 'VITE_INFLUXDB_URL', 'VITE_PROMETHEUS_URL'])
     delete env[key];
   Object.assign(env, extraEnv);
@@ -112,6 +113,49 @@ test('an upstream with a path is refused', { skip: !shell && 'no sh' }, t => {
 
   assert.equal(run.status, 1);
   assert.match(run.output, /ORCHESTRATOR_UPSTREAM must be http\(s\):\/\/host\[:port\]/);
+});
+
+test('/mqtt answers 404 without MQTT_WS_UPSTREAM', { skip: !shell && 'no sh' }, t => {
+  const run = runEntrypoint(t, 'http://orchestrator:8080');
+
+  assert.equal(run.status, 0, run.output);
+  assert.match(run.proxy, /location = \/mqtt \{ return 404; \}/);
+});
+
+test('MQTT_WS_UPSTREAM proxies /mqtt to the broker, also without the /api proxy', { skip: !shell && 'no sh' }, t => {
+  for (const upstream of [undefined, 'http://orchestrator:8080']) {
+    const run = runEntrypoint(t, upstream, { MQTT_WS_UPSTREAM: 'http://mosquitto:9001/' });
+
+    assert.equal(run.status, 0, run.output);
+    assert.match(run.proxy, /location = \/mqtt \{/);
+    assert.match(run.proxy, /proxy_set_header Connection "upgrade";/);
+    assert.ok(run.proxy.includes('set $riot2_mqtt http://mosquitto:9001;') || run.proxy.includes('proxy_pass http://mosquitto:9001;'), run.proxy);
+    if (nginx) {
+      const check = nginxTest(run.folder);
+      assert.equal(check.status, 0, check.stderr);
+    }
+  }
+});
+
+test('a broker upstream with a path is refused', { skip: !shell && 'no sh' }, t => {
+  const run = runEntrypoint(t, undefined, { MQTT_WS_UPSTREAM: 'http://mosquitto:9001/mqtt' });
+
+  assert.equal(run.status, 1);
+  assert.match(run.output, /MQTT_WS_UPSTREAM must be http\(s\):\/\/host\[:port\]/);
+});
+
+test('the deprecated state-changing GETs are refused through Cloudflare only', { skip: !shell && 'no sh' }, t => {
+  const run = runEntrypoint(t, 'http://orchestrator:8080');
+  const rule = /if \(\$riot2_remote_request ~\* "([^"]+)"\)/.exec(run.proxy);
+  assert.ok(rule, run.proxy);
+  const refused = request => new RegExp(rule[1], 'i').test(request);
+
+  for (const path of ['/api/nodes/n1/delete', '/api/Nodes/variable/v1/delete', '/api/dashboard/reports/history/reset',
+    '/api/matter/reset/', '/api/matter/commissioning/open', '/api/matter/devices/refresh'])
+    assert.ok(refused(`GET|${path}|203.0.113.7`), path);
+  assert.ok(!refused('GET|/api/matter/reset|'), 'on the LAN there is no Cloudflare header');
+  assert.ok(!refused('DELETE|/api/v2/nodes/n1|203.0.113.7'));
+  assert.ok(!refused('GET|/api/nodes/n1/configuration|203.0.113.7'));
 });
 
 test('the monitoring links are rendered, and an empty one is left out without a warning', { skip: !shell && 'no sh' }, t => {

@@ -14,11 +14,6 @@ const initialReconnectPeriod = 4000;
 const maximumReconnectPeriod = 30000;
 
 const connection = {
-    protocol: "ws",
-    host: mqttServer,
-    // ws: 8083; wss: 8084
-    port: 9001,
-    endpoint: "/",
     clean: true,
     connectTimeout: 30000, // ms
     reconnectPeriod: initialReconnectPeriod,
@@ -33,6 +28,14 @@ const connection = {
       retain: false
     },
 };
+
+/**
+ * The broker's WebSocket port (9001), or over https (remote access) this origin's /mqtt proxy
+ * (entrypoint.sh): a browser refuses ws:// on an https page.
+ */
+export function brokerUrl(page: Pick<Location, 'protocol' | 'host'> | undefined = globalThis.location): string {
+  return page?.protocol === 'https:' ? `wss://${page.host}/mqtt` : `ws://${mqttServer}:9001/`;
+}
 
 export function useMqtt(id: string): IMqttService {
 
@@ -77,9 +80,8 @@ export function useMqtt(id: string): IMqttService {
           stopped = false;
           reconnectPeriod = initialReconnectPeriod;
           status.value = false;
-          const { protocol, host, port, endpoint, ...options } = connection;
-          const connectUrl = `${protocol}://${host}:${port}${endpoint}`;
-          client = mqtt.connect(connectUrl, options);
+          const options = { ...connection };
+          client = mqtt.connect(brokerUrl(), options);
         
           client.on("connect", () => {
               if (stopped)

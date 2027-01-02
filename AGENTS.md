@@ -82,7 +82,8 @@ docker build -t riot2-ui:local .
 | `src/views/` | Route-level pages |
 | `src/layout/` | Vuetify app shell and navigation drawer |
 | `tests/` | Vitest tests: `*.test.mjs` (source loader), `dashboard/*.test.ts` (kit, store, cards) |
-| `Dockerfile`, `nginx.conf`, `entrypoint.sh` | Production container build (base images pinned by digest; Renovate updates them), nginx config, runtime env substitution, the port (`RIOT2_UI_PORT`) and the `/api` proxy (`ORCHESTRATOR_UPSTREAM`), written to `/etc/nginx/riot2/` |
+| `Dockerfile`, `nginx.conf`, `entrypoint.sh` | Production container build (base images pinned by digest; Renovate updates them), nginx config, runtime env substitution, the port (`RIOT2_UI_PORT`), the `/api` proxy (`ORCHESTRATOR_UPSTREAM`) and the `/mqtt` proxy (`MQTT_WS_UPSTREAM`), written to `/etc/nginx/riot2/` |
+| `src/composables/remoteImages.ts` | Over https, node camera images through `GET /api/nodes/{id}/downloads/{name}` |
 
 ## Contracts consumed here
 
@@ -143,7 +144,8 @@ docker build -t riot2-ui:local .
   that message arrives (`configured`), the router is hidden behind "Connecting...".
 - Live state goes through `createRealtimeTransport` (`src/composables/realtime.ts`): `mqtt` today,
   `gateway` only when `/api/security/info` says so (a placeholder until I50).
-- `src/composables/mqttService.ts` hard-codes the broker WebSocket port to 9001.
+- `src/composables/mqttService.ts` hard-codes the broker WebSocket port to 9001; on an `https:` page
+  it connects to `wss://<host>/mqtt` instead (`brokerUrl`).
 - Vue Flow needs its own CSS (`@vue-flow/core/dist/style.css` and the theme) and a sized parent; the
   designer chunk is large, so keep it lazy-loaded through the router.
 - `<script setup>` can't `export`: shared types and helpers for the designer live in

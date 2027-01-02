@@ -3,18 +3,33 @@ import { computed, ref, watch } from 'vue';
 import CardShell from '../../components/CardShell.vue';
 import RelativeTime from '@/components/RelativeTime.vue';
 import { toText, useCardSettings, useElement, type CardProps } from '../../sdk';
+import { isNodeImage, isRemotePage, remoteImageUrl } from '@/composables/remoteImages';
+import { useNodesStore } from '@/stores/nodesStore';
+import { useOrchestratorStore } from '@/stores/orchestratorStore';
 import type { ImageElement, ImageSettings } from './index';
 
 const props = defineProps<CardProps>();
 const settings = useCardSettings<ImageSettings>(props);
 const reading = useElement<ImageElement>(props);
+const remote = isRemotePage();
+const nodes = useNodesStore();
+const orchestrator = useOrchestratorStore();
 
 /** Newest first: the latest image is the first slide. */
-const images = computed(() => {
+const sources = computed(() => {
   const history = settings.value.showHistory ? reading.value.history.slice().reverse() : [];
   const list = history.length > 0 ? history.map(point => ({ url: toText(point.value), time: point.time })) : [{ url: reading.value.text, time: reading.value.updated }];
   return list.filter(image => image.url);
 });
+const images = computed(() => remote
+  ? sources.value.map(image => ({ ...image, url: remoteImageUrl(image.url, nodes.onlineNodes, orchestrator.baseUrl) }))
+  : sources.value);
+
+// Remote access: node images come through the orchestrator, which needs the node behind each address.
+watch(() => remote && sources.value.some(image => isNodeImage(image.url)), needed => {
+  if (needed && nodes.onlineNodes.length === 0)
+    void nodes.loadOnline();
+}, { immediate: true });
 
 const slide = ref(0);
 watch(() => reading.value.updated?.getTime(), () => { slide.value = 0; });

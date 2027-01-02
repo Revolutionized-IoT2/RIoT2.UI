@@ -31,5 +31,8 @@ ENV VITE_MQTT_USER=
 ENV VITE_MQTT_PASSWORD=
 # The orchestrator for the /api and /realtime proxy, for example http://orchestrator:8080; empty: no proxy.
 ENV ORCHESTRATOR_UPSTREAM=
+# The broker's WebSocket listener for the /mqtt proxy (remote access over https), for example
+# http://mosquitto:9001; empty: no proxy.
+ENV MQTT_WS_UPSTREAM=
 # The port nginx listens on; below 1024 needs the sysctl net.ipv4.ip_unprivileged_port_start.
 ENV RIOT2_UI_PORT=8080

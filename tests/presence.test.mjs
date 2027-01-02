@@ -103,6 +103,31 @@ test('MQTT runs the connected callback after every connection and passes the ret
   assert.equal(client.options.will.payload, '{"isOnline":false}');
 });
 
+test('the broker is reached through /mqtt on an https page, and on port 9001 otherwise', t => {
+  const module = loadSource('src/composables/mqttService.ts', { mocks: {
+    mqtt: { __esModule: true, default: {} },
+    '@/app.config': { mqttServer: 'broker.lan', mqttUser: '', mqttPassword: '' },
+    '@/stores/errorStore': { useErrorStore: () => ({ setError() {} }) },
+  } });
+  t.after(module.dispose);
+
+  assert.equal(module.brokerUrl({ protocol: 'https:', host: 'home.example.com' }), 'wss://home.example.com/mqtt');
+  assert.equal(module.brokerUrl({ protocol: 'http:', host: '192.168.1.31' }), 'ws://broker.lan:9001/');
+  assert.equal(module.brokerUrl(undefined), 'ws://broker.lan:9001/');
+});
+
+test('node images go through the orchestrator', t => {
+  const { remoteImageUrl, isNodeImage } = loadSource('src/composables/remoteImages.ts');
+  const nodes = [{ id: 'node 1', nodeBaseUrl: 'http://192.168.1.33:80' }];
+
+  assert.equal(remoteImageUrl('http://192.168.1.33/api/download/abc-123', nodes, ''), '/api/nodes/node%201/downloads/abc-123');
+  assert.equal(remoteImageUrl('http://192.168.1.99/api/download/abc', nodes, ''), 'http://192.168.1.99/api/download/abc', 'unknown node');
+  assert.equal(remoteImageUrl('https://example.com/picture.jpg', nodes, ''), 'https://example.com/picture.jpg');
+  assert.equal(remoteImageUrl('not a url', nodes, ''), 'not a url');
+  assert.ok(isNodeImage('http://192.168.1.33:80/api/Download/abc'));
+  assert.ok(!isNodeImage('http://192.168.1.33/api/download/list/files'));
+});
+
 test('a node shows the state of its first device that is not running', () => {
   const { nodeStateLook, deviceStateLook } = loadSource('src/composables/deviceState.ts');
   const { DeviceState } = loadSource('src/models/enums.ts');

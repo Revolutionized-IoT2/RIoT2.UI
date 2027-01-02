@@ -98,11 +98,12 @@ The browser-side MQTT settings are Vite variables read by `src/app.config.ts`:
 
 | Variable | Purpose |
 |---|---|
-| `VITE_MQTT_SERVER` | Broker host name or IP for the browser. The port is fixed in code at 9001. |
+| `VITE_MQTT_SERVER` | Broker host name or IP for the browser. The port is fixed in code at 9001; over https the UI connects to `/mqtt` on its own host instead. |
 | `VITE_MQTT_USER` | Optional MQTT user name. |
 | `VITE_MQTT_PASSWORD` | Optional MQTT password. |
 | `ORCHESTRATOR_UPSTREAM` | Optional (image only): the orchestrator as the container reaches it, such as `http://orchestrator:8080`. nginx then proxies `/api/` and `/realtime` there, and the UI calls the API on its own origin ([design 7.5](https://github.com/Revolutionized-IoT2/.github/blob/main/docs/design/security-mode.md)). |
 | `RIOT2_UI_PORT` | Optional (image only, 1.15.0): the port nginx listens on, default `8080`. A port below 1024 also needs the container's sysctl `net.ipv4.ip_unprivileged_port_start` at or below it, because nginx doesn't run as root. |
+| `MQTT_WS_UPSTREAM` | Optional (image only, 1.19.0): the broker's WebSocket listener as the container reaches it, such as `http://mosquitto:9001`. nginx proxies `/mqtt` there, for [remote access](https://github.com/Revolutionized-IoT2/.github/blob/main/docs/guides/remote-ui-access.md) over https. |
 | `VITE_GRAFANA_URL`, `VITE_INFLUXDB_URL`, `VITE_PROMETHEUS_URL` | Optional (1.15.0): the addresses the browser opens Grafana, InfluxDB and Prometheus at, such as `http://192.168.0.35:3000`. Each one set to an `http(s)://` address adds a link to the menu's Monitoring group, opened in a new tab. |
 
 Do not commit real broker credentials. These values are visible to anyone who can load the UI.
