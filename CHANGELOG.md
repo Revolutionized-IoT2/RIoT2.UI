@@ -3,6 +3,8 @@
 All notable changes to `RIoT2.UI`. A versioned container image is released by pushing a `*.*.*`
 git tag; CI publishes `ghcr.io/revolutionized-iot2/riot2-ui:latest` and `:<tag>`.
 
+## [Unreleased]
+
 ## [1.19.0] - 2027-01-02
 
 - Added: remote access ([ADR 0025](https://github.com/Revolutionized-IoT2/.github/blob/main/docs/adr/0025-remote-ui-access.md)).
